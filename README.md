@@ -26,25 +26,37 @@
 ## 快速开始
 
 ```bash
-git clone <this-repo>
-cd 全解agent
+git clone git@github.com:steeef573/quan-jie-agent.git
+cd quan-jie-agent
 
-# 1. 读提示词（这是 Agent 的大脑）
-less prompt/AGENT.md
+# 一条命令：编译 + 查错误 + 查缺字 + 查越界
+make check
+```
 
-# 2. 编译示例，确认环境可用
-cd examples/demo
-xelatex demo.tex
-xelatex demo.tex          # 第二遍生成目录
+看到这样就算环境正常：
 
-# 3. 检查版面有没有越界
-python3 ../../tools/check_layout.py demo.pdf --margin-cm 2.0
+```
+=== 编译错误 ===
+0
+=== 缺字 ===
+0
+=== 版面越界 ===
+✓ 全部在容差内（1 处轻微越界）
 ```
 
 依赖：
 
-- **TeX**：XeLaTeX + ctex（macOS 用 MacTeX，Linux 用 TeX Live）
+- **TeX**：XeLaTeX + ctex（macOS 装 MacTeX，Linux 装 TeX Live）
 - **Python 3**：`pip install pymupdf`（仅版面检测需要）
+
+没有 `make` 时手动跑：
+
+```bash
+cd examples/demo
+xelatex demo.tex && xelatex demo.tex   # 两遍，第二遍生成目录
+cd ../..
+python3 tools/check_layout.py examples/demo/demo.pdf --margin-cm 2.0
+```
 
 ---
 
