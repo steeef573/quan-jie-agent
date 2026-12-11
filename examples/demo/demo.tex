@@ -1,0 +1,42 @@
+% 最小可编译示例：知识点 / 例题 / 说明 各一组
+% 编译：xelatex demo.tex  （跑两遍，第二遍生成目录）
+\input{../../latex/template_preamble.tex}
+
+\begin{document}
+
+\section*{6.1.1\quad 矩估计}
+
+\kp{矩估计的基本思想}{课件第 5 页}
+{样本的 $r$ 阶矩收敛到总体的 $r$ 阶矩.
+
+矩估计的基本思想是把未知参数表示成总体矩的函数，然后把函数中的总体矩用样本矩来替换}
+{\textbf{两句话，一个依据}：
+\begin{itemize}
+\item \textbf{依据}：大数定律——样本 $r$ 阶矩 $\p$ 总体 $r$ 阶矩；
+\item \textbf{做法}：先把 $\theta$ 写成总体矩的函数，再把总体矩换成样本矩。
+\end{itemize}
+这就是“\textbf{替换原则}”：把不知道的换成能算的。}
+
+\eg{例 6.1 · 正态分布的矩估计}{课件第 10 页}
+{例 6.1 令总体 $X\sim N(\mu,\sigma^2)$，$\mu,\sigma^2$ 是未知参数.
+
+解：$EX=\mu$，$\operatorname{var}(X)=\sigma^2$，$\mu,\sigma^2$ 的矩估计分别为
+\[
+\fit{\hat{\mu}=\frac{1}{n}\sum_{i=1}^{n}X_i=\overline{X},\qquad
+\hat{\sigma}^2=\frac{1}{n-1}\sum_{i=1}^{n}(X_i-\overline{X})^2=S^2.}
+\]}
+{\textbf{这题太简单，反而要看出两件事}：
+
+\textbf{(1) 反解是平凡的}：$\mu=\E X$、$\sigma^2=\Var X$ 本身就是参数。
+
+\textbf{(2) 注意 $\hat\sigma^2=S^2$ 的分母是 $n-1$}，这是\textbf{课件约定}。
+
+\textbf{关键对照}：正态的\textbf{最大似然估计}分母是 $n$，两者只差系数 $\frac{n}{n-1}$。}
+
+\rmk{本节要回答的问题}{课件第 44 页起}
+{6.3 无偏性与有效性
+
+1. 无偏性}
+{同一参数可以造出很多估计，\textbf{怎么比较？}本节给两个准则：无偏性与有效性。}
+
+\end{document}
