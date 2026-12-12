@@ -159,7 +159,9 @@
 
 % 必须空行分段：若用 \par\nobreak\vspace 让两表黏连，
 % 第二个表的列宽会继承异常，整表右移并溢出约 22pt。
-\noindent\begingroup
+% 但空行会产生合法分页点，导致"标题条留在上页、正文跑到下页"。
+% 故用 \nopagebreak[4] 堵住这个分页点（不影响正常分段）。
+\nopagebreak[4]\noindent\begingroup
 \setlength{\tabcolsep}{0pt}%
 % --- 双栏主体 ---
 \begin{tabular}{@{}>{\raggedright\arraybackslash\sloppy}p{\colw}%
@@ -172,6 +174,44 @@
 \end{tabular}%
 \endgroup
 \par\medskip}
+
+% ==================== 图片 ====================
+% 原则：公式重排成 LaTeX（不放原图）；曲线图/示意图保留原图 + 题注 + 解读。
+% 用法：\fig{figures/t_dist}{不同自由度的 $t$ 分布密度曲线}{课件第 31 页；教材图 5.2}
+%       宽度默认 0.9\linewidth，可加可选参数：\fig[0.7]{...}{...}{...}
+\newcommand{\fig}[4][0.9]{%
+\par\medskip
+\begin{center}
+\includegraphics[width=#1\linewidth,keepaspectratio]{#2}%
+\par\smallskip
+{\small\bfseries 图\quad #3}\par\vspace{1pt}
+{\scriptsize\color{colAcc}#4}
+\end{center}
+\par\smallskip}
+
+% 并排两图：\figpair{左图}{左题}{右图}{右题}{来源}
+\newcommand{\figpair}[5]{%
+\par\medskip
+\begin{center}
+\begin{tabular}{@{}c@{\hspace{1.2em}}c@{}}
+\includegraphics[width=0.42\linewidth,keepaspectratio]{#1} &
+\includegraphics[width=0.42\linewidth,keepaspectratio]{#3}\\[2pt]
+{\small\bfseries 图\quad #2} & {\small\bfseries 图\quad #4}\\[1pt]
+\multicolumn{2}{c}{\scriptsize\color{colAcc}#5}
+\end{tabular}
+\end{center}
+\par\smallskip}
+
+% 占位框：原图无法获取时用，禁止静默跳过
+\newcommand{\figmissing}[2]{%
+\par\medskip
+\begin{center}
+\fbox{\parbox[c][3.2cm][c]{0.7\linewidth}{\centering\small
+\color{colWarn}\textbf{原图待补}\\[3pt]
+\normalfont\scriptsize #1\\[2pt]
+\scriptsize #2}}
+\end{center}
+\par\smallskip}
 
 \newcommand{\kp}[4]{\duoc{colKP}{知识点}{#1}{#2}{#3}{#4}}
 \newcommand{\eg}[4]{\duoc{colEG}{例题}{#1}{#2}{#3}{#4}}
