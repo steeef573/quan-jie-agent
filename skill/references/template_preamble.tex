@@ -1,0 +1,218 @@
+\documentclass[11pt,fontset=mac]{ctexart}
+
+% ==================== 可配置元信息 ====================
+\newcommand{\coursename}{概率论与数理统计}
+\newcommand{\chaptername}{第六章\ 参数估计}
+\newcommand{\authorname}{}
+
+\usepackage[a4paper,left=2.0cm,right=2.0cm,top=2.25cm,bottom=2.05cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathrsfs,mathtools}
+\usepackage{bm}
+\usepackage{xltabular}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{enumitem}
+\usepackage{multicol}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\definecolor{colMain}{HTML}{1F3350}
+\definecolor{colAcc}{HTML}{9A6A2F}
+\definecolor{colWarn}{HTML}{8E3B2E}
+\definecolor{colGreen}{HTML}{2E5E4E}
+\definecolor{colBlue}{HTML}{2A4B7C}
+\definecolor{colBg}{HTML}{F4F2ED}
+
+\hypersetup{colorlinks=true,linkcolor=colMain,urlcolor=colGreen,
+  pdftitle={\coursename\ \chaptername\ 全解教材},pdfauthor={}}
+
+\setlength{\headheight}{22pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{colMain}\coursename\quad \chaptername\quad 全解教材}
+\fancyhead[R]{\small\color{colMain}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{colMain!40}\leaders\hrule height \headrulewidth\hfill}}
+
+\titleformat{\section}{\Large\bfseries\color{colMain}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{colMain}}{\thesubsection}{0.5em}{}
+\titlespacing{\section}{0pt}{14pt}{7pt}
+\titlespacing{\subsection}{0pt}{10pt}{4pt}
+
+\setlist[itemize]{leftmargin=1.35em,topsep=2pt,itemsep=1.2pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.55em,topsep=2pt,itemsep=1.2pt,parsep=0pt}
+
+\linespread{1.13}
+
+% ==================== 盒子 ====================
+% 左栏角色：严谨定义 / 定理 / 原题
+\newtcolorbox{keybox}[1]{enhanced,breakable,colback=white,colframe=colMain,
+  boxrule=0.7pt,left=7pt,right=7pt,top=5pt,bottom=5pt,
+  title={\bfseries #1},fonttitle=\small,coltitle=white,colbacktitle=colMain,
+  attach boxed title to top left={xshift=6pt,yshift=-2pt},
+  boxed title style={boxrule=0pt,colframe=colMain,left=4pt,right=4pt,top=1pt,bottom=1pt},
+  top=11pt}
+
+% 右栏角色：白话解释 / 直觉
+\newtcolorbox{plainbox}[1]{enhanced,breakable,colback=colBlue!4,colframe=colBlue!70,
+  boxrule=0.6pt,left=7pt,right=7pt,top=4pt,bottom=4pt,
+  title={\bfseries #1},fonttitle=\small,coltitle=white,colbacktitle=colBlue!70,
+  attach boxed title to top left={xshift=6pt,yshift=-2pt},
+  boxed title style={boxrule=0pt,colframe=colBlue!70,left=4pt,right=4pt,top=1pt,bottom=1pt},
+  top=10pt}
+
+\newtcolorbox{warnbox}[1]{enhanced,breakable,colback=colWarn!4,colframe=colWarn,
+  boxrule=0.7pt,left=7pt,right=7pt,top=5pt,bottom=5pt,
+  title={\bfseries #1},fonttitle=\small,coltitle=white,colbacktitle=colWarn,
+  attach boxed title to top left={xshift=6pt,yshift=-2pt},
+  boxed title style={boxrule=0pt,colframe=colWarn,left=4pt,right=4pt,top=1pt,bottom=1pt},
+  top=11pt}
+
+\newtcolorbox{mapbox}[1]{enhanced,breakable,colback=colGreen!4,colframe=colGreen,
+  boxrule=0.7pt,left=7pt,right=7pt,top=5pt,bottom=5pt,
+  title={\bfseries #1},fonttitle=\small,coltitle=white,colbacktitle=colGreen,
+  attach boxed title to top left={xshift=6pt,yshift=-2pt},
+  boxed title style={boxrule=0pt,colframe=colGreen,left=4pt,right=4pt,top=1pt,bottom=1pt},
+  top=11pt}
+
+\newtcolorbox{exbox}[1]{enhanced,breakable,colback=colAcc!3,colframe=colAcc!85,
+  boxrule=0.6pt,left=8pt,right=8pt,top=5pt,bottom=5pt,
+  title={\bfseries #1},fonttitle=\small,coltitle=white,colbacktitle=colAcc!85,
+  attach boxed title to top left={xshift=6pt,yshift=-2pt},
+  boxed title style={boxrule=0pt,colframe=colAcc,left=4pt,right=4pt,top=1pt,bottom=1pt},
+  top=11pt}
+
+\newtcolorbox{fixbox}[1]{enhanced,breakable,colback=colWarn!7,colframe=colWarn!80,
+  boxrule=0.8pt,left=7pt,right=7pt,top=5pt,bottom=5pt,
+  title={\bfseries #1},fonttitle=\small,coltitle=white,colbacktitle=colWarn!80,
+  attach boxed title to top left={xshift=6pt,yshift=-2pt},
+  boxed title style={boxrule=0pt,colframe=colWarn!80,left=4pt,right=4pt,top=1pt,bottom=1pt},
+  top=11pt}
+
+\newcommand{\E}{\operatorname{E}}
+\newcommand{\Var}{\operatorname{var}}
+\newcommand{\Cov}{\operatorname{cov}}
+\newcommand{\Ex}{\mathbb{E}}
+\newcommand{\N}{\mathrm{N}}
+\newcommand{\ind}[1]{\mathbf{1}_{\{#1\}}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\p}{\xrightarrow{\ \mathrm{p}\ }}
+\newcommand{\aeconv}{\xrightarrow{\ \mathrm{a.e.}\ }}
+\newcommand{\ddist}{\xrightarrow{\ \mathrm{d}\ }}
+\newcommand{\ph}{\varphi}
+\newcommand{\Ph}{\Phi}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\MSE}{\operatorname{MSE}}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\sgn}{\operatorname{sgn}}
+
+\newcommand{\chap}[2]{\phantomsection\section*{#1\ #2}\addcontentsline{toc}{section}{#1\quad #2}}
+\newcommand{\xsec}[2]{\phantomsection\subsection*{#1\ #2}\addcontentsline{toc}{subsection}{#1\quad #2}}
+
+\newcommand{\prep}{\par\smallskip\noindent{\color{colGreen}\bfseries 预备}\enspace}
+\newcommand{\point}{\par\smallskip\noindent{\color{colAcc}\bfseries 要点}\enspace}
+\newcommand{\sol}{\par\smallskip\noindent{\bfseries 解}\enspace}
+\newcommand{\pf}{\par\smallskip\noindent{\bfseries 证}\enspace}
+\newcommand{\src}[1]{{\footnotesize\color{colAcc!90}[来源：#1]}}
+
+
+% ==================== 左右对照栏 ====================
+% 宽度计算的坑（实测）：
+%   1. 表内必须 \setlength{\tabcolsep}{0pt}；此时两列宽 = c1 + 0.9pt + c2，
+%      故 c = 0.5\textwidth - 0.45pt。若忘了置零，每列两侧会各加 6pt，
+%      整表比 \textwidth 宽 12pt，右栏文字溢出 6--12pt。
+%   2. \multicolumn{2}{p{...}} 放在 @{} 表里会左移 \tabcolsep，
+%      导致整行标题条右端溢出 4--6pt。
+%      → 标题条必须独立成表，不与双栏共表。
+\usepackage{tabularx}
+\usepackage{graphicx}
+\definecolor{colKP}{HTML}{1F3350}   % 知识点：深蓝
+\definecolor{colEG}{HTML}{8A5A28}   % 例题：棕
+\definecolor{colRM}{HTML}{2E5E4E}   % 说明：墨绿
+
+\newlength{\colw}
+% 注意：必须在 \begin{document} 之后赋值，preamble 里 geometry 可能尚未生效
+\AtBeginDocument{\setlength{\colw}{\dimexpr(\textwidth-0.9pt)/2\relax}}
+
+% 只在超宽时缩放的公式（含 \\ 的 aligned/cases 不能用它，要手工拆行）
+\newcommand{\fit}[1]{%
+\sbox0{$\displaystyle #1$}%
+\ifdim\wd0>0.985\linewidth \resizebox{0.985\linewidth}{!}{\usebox0}\else \usebox0\fi}
+
+% \duoc{颜色}{标签}{标题}{来源}{左栏}{右栏}
+\newcommand{\duoc}[6]{%
+\par\medskip\noindent
+\begingroup
+\setlength{\tabcolsep}{0pt}%
+% --- 标题条：独立表，宽度恰为 \textwidth ---
+\begin{tabular}{@{}p{\dimexpr\textwidth-0.9pt\relax}@{}}
+\rowcolor{#1}%
+{\color{white}\bfseries\small
+  \fboxsep=1.5pt\colorbox{#1!75}{\scriptsize\,#2\,}\hspace{3pt}#3}%
+\rule{0pt}{13pt}\\
+\end{tabular}%
+\endgroup
+
+% 必须空行分段：若用 \par\nobreak\vspace 让两表黏连，
+% 第二个表的列宽会继承异常，整表右移并溢出约 22pt。
+% 但空行会产生合法分页点，导致"标题条留在上页、正文跑到下页"。
+% 故用 \nopagebreak[4] 堵住这个分页点（不影响正常分段）。
+\nopagebreak[4]\noindent\begingroup
+\setlength{\tabcolsep}{0pt}%
+% --- 双栏主体 ---
+\begin{tabular}{@{}>{\raggedright\arraybackslash\sloppy}p{\colw}%
+  !{\color{#1!60}\vrule width 0.9pt}%
+  >{\raggedright\arraybackslash\sloppy}p{\colw}@{}}%
+\rowcolor{#1!11}{\scriptsize\color{#1!85!black}\textbf{原文}\quad #4} &
+{\scriptsize\color{#1!85!black}\textbf{分析}}\\
+\arrayrulecolor{#1!40}\midrule\arrayrulecolor{black}%
+#5 & #6\\
+\end{tabular}%
+\endgroup
+\par\medskip}
+
+% ==================== 图片 ====================
+% 原则：公式重排成 LaTeX（不放原图）；曲线图/示意图保留原图 + 题注 + 解读。
+% 用法：\fig{figures/t_dist}{不同自由度的 $t$ 分布密度曲线}{课件第 31 页；教材图 5.2}
+%       宽度默认 0.9\linewidth，可加可选参数：\fig[0.7]{...}{...}{...}
+\newcommand{\fig}[4][0.9]{%
+\par\medskip
+\begin{center}
+\includegraphics[width=#1\linewidth,keepaspectratio]{#2}%
+\par\smallskip
+{\small\bfseries 图\quad #3}\par\vspace{1pt}
+{\scriptsize\color{colAcc}#4}
+\end{center}
+\par\smallskip}
+
+% 并排两图：\figpair{左图}{左题}{右图}{右题}{来源}
+\newcommand{\figpair}[5]{%
+\par\medskip
+\begin{center}
+\begin{tabular}{@{}c@{\hspace{1.2em}}c@{}}
+\includegraphics[width=0.42\linewidth,keepaspectratio]{#1} &
+\includegraphics[width=0.42\linewidth,keepaspectratio]{#3}\\[2pt]
+{\small\bfseries 图\quad #2} & {\small\bfseries 图\quad #4}\\[1pt]
+\multicolumn{2}{c}{\scriptsize\color{colAcc}#5}
+\end{tabular}
+\end{center}
+\par\smallskip}
+
+% 占位框：原图无法获取时用，禁止静默跳过
+\newcommand{\figmissing}[2]{%
+\par\medskip
+\begin{center}
+\fbox{\parbox[c][3.2cm][c]{0.7\linewidth}{\centering\small
+\color{colWarn}\textbf{原图待补}\\[3pt]
+\normalfont\scriptsize #1\\[2pt]
+\scriptsize #2}}
+\end{center}
+\par\smallskip}
+
+\newcommand{\kp}[4]{\duoc{colKP}{知识点}{#1}{#2}{#3}{#4}}
+\newcommand{\eg}[4]{\duoc{colEG}{例题}{#1}{#2}{#3}{#4}}
+\newcommand{\rmk}[4]{\duoc{colRM}{说明}{#1}{#2}{#3}{#4}}

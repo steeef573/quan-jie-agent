@@ -166,7 +166,7 @@
 | **示意图 / 流程图** | 含箭头、方框、文字标注；表达结构关系 | **保留原图** | 承载空间/结构信息，文字无法替代 |
 | **纯装饰** | 无信息量（分隔线、小图标、背景） | 丢弃 | 占版面无价值 |
 
-【判定方法】脚本可辅助（见 `tools/extract_figures.py`），但**最终由人确认**。判错代价不对称：
+【判定方法】脚本可辅助（见本 skill 的 `references/extract_figures.py`），但**最终由人确认**。判错代价不对称：
 - 把公式当插图保留 → 版面臃肿、字号不一
 - 把插图当公式丢弃 → **信息永久丢失**，这是更严重的错误
 
@@ -291,42 +291,68 @@
 
 ### 4.4 可复用的 LaTeX 骨架（已实测通过）
 
+必需宏包：`ctexart` + `amsmath,amssymb,graphicx,array,booktabs` + `colortbl`（`\arrayrulecolor` 靠它）+ `xcolor` 的 `table` 选项。缺 `colortbl` 会报 `Undefined control sequence \arrayrulecolor`。
+
 ```latex
 % ---- 颜色 ----
 \definecolor{colKP}{HTML}{1F3350}   % 知识点：深蓝
 \definecolor{colEG}{HTML}{8A5A28}   % 例题：棕
 \definecolor{colRM}{HTML}{2E5E4E}   % 说明：墨绿
 
-% ---- 只在超宽时缩放的公式 ----
+% ---- 只在超宽时缩放的公式（含 \\ 的 aligned/cases 不能用它）----
 \newcommand{\fit}[1]{%
 \sbox0{$\displaystyle #1$}%
 \ifdim\wd0>0.985\linewidth \resizebox{0.985\linewidth}{!}{\usebox0}\else \usebox0\fi}
 
-% ---- 栏宽 ----
-\newlength{\duow}\setlength{\duow}{\dimexpr\textwidth-2\tabcolsep\relax}
-\newlength{\duohw}\setlength{\duohw}{\dimexpr0.5\textwidth-\tabcolsep-0.5pt\relax}
+% ---- 栏宽：表内 \tabcolsep 必须为 0，故 colw = 半宽 - 0.45pt ----
+\newlength{\colw}
+\AtBeginDocument{\setlength{\colw}{\dimexpr0.5\textwidth-0.45pt\relax}}
 
-% ---- 左右栏主体（三种类型共用）----
+% ---- 左右栏主体：标题条与双栏必须分成两个表 ----
 % \duoc{颜色}{标签}{标题}{来源}{左栏}{右栏}
 \newcommand{\duoc}[6]{%
 \par\medskip\noindent
-\tabularx{\textwidth}{@{}>{\raggedright\arraybackslash\sloppy}X
-  !{\color{#1!60}\vrule width 0.9pt}
-  >{\raggedright\arraybackslash\sloppy}X@{}}%
-\rowcolor{#1}\multicolumn{2}{@{}p{\duow}@{}}{\color{white}\bfseries\small
-  \fboxsep=1.5pt\colorbox{#1!80}{\scriptsize\,#2\,}\hspace{3pt}#3}\\[1.5pt]
-\rowcolor{#1!11}
-  \multicolumn{1}{@{}p{\duohw}@{}}{\scriptsize\color{#1!85!black}\textbf{原文}\quad #4} &
-  \multicolumn{1}{@{}p{\duohw}@{}}{\scriptsize\color{#1!85!black}\textbf{分析}}\\
+\begingroup
+\setlength{\tabcolsep}{0pt}%
+% 标题条：独立表，宽度恰为 \textwidth
+\begin{tabular}{@{}p{\dimexpr\textwidth-0.9pt\relax}@{}}
+\rowcolor{#1}%
+{\color{white}\bfseries\small
+  \fboxsep=1.5pt\colorbox{#1!75}{\scriptsize\,#2\,}\hspace{3pt}#3}%
+\rule{0pt}{13pt}\\
+\end{tabular}%
+\endgroup
+
+% 必须空行分段：若用 \par\nobreak\vspace 让两表黏连，
+% 第二个表列宽会继承异常，整表右移并溢出约 22pt。
+% 但空行是合法分页点，会致"标题条留在上页、正文跑到下页"，
+% 故用 \nopagebreak[4] 堵住。
+\nopagebreak[4]\noindent\begingroup
+\setlength{\tabcolsep}{0pt}%
+\begin{tabular}{@{}>{\raggedright\arraybackslash\sloppy}p{\colw}%
+  !{\color{#1!60}\vrule width 0.9pt}%
+  >{\raggedright\arraybackslash\sloppy}p{\colw}@{}}%
+\rowcolor{#1!11}{\scriptsize\color{#1!85!black}\textbf{原文}\quad #4} &
+{\scriptsize\color{#1!85!black}\textbf{分析}}\\
 \arrayrulecolor{#1!40}\midrule\arrayrulecolor{black}%
-\begin{minipage}[t]{\hsize}\raggedright #5\end{minipage} &
-\begin{minipage}[t]{\hsize}\raggedright #6\end{minipage}\\
-\end{tabularx}\par\medskip}
+#5 & #6\\
+\end{tabular}%
+\endgroup
+\par\medskip}
 
 \newcommand{\kp}[4]{\duoc{colKP}{知识点}{#1}{#2}{#3}{#4}}
 \newcommand{\eg}[4]{\duoc{colEG}{例题}{#1}{#2}{#3}{#4}}
 \newcommand{\rmk}[4]{\duoc{colRM}{说明}{#1}{#2}{#3}{#4}}
 ```
+
+【上表的四个关键点，缺一即出错】
+
+1. **表内 `\tabcolsep=0pt`**：否则每列两侧各加 6pt，整表比版心宽 12pt。
+2. **标题条独立成表**：`\multicolumn{2}{p{...}}` 放进 `@{}` 表会左移 `\tabcolsep`，右端溢出 4–6pt。
+3. **两表之间必须空行**：用 `\par\nobreak\vspace` 黏连会让第二个表右移溢出约 22pt。
+4. **空行后加 `\nopagebreak[4]`**：否则标题条与正文会被分页拆开。
+
+【禁止】用 `\cellcolor` 给 `p` 列上色——会使整列右移 21pt 并溢出，必须用 `\rowcolor`。
 
 全宽块用 `tcolorbox`（`breakable`，可跨页），标题左对齐带深色底。
 
@@ -502,7 +528,7 @@
 ```python
 import pymupdf
 d = pymupdf.open("out.pdf")
-right = d[0].rect.width - 52.5          # 右边距起点（pt）
+right = d[0].rect.width - 56.7          # 2.0cm 右边距 = 56.7pt
 for i, p in enumerate(d):
     mx = 0
     for b in p.get_text("blocks"):      mx = max(mx, b[2])
@@ -511,7 +537,9 @@ for i, p in enumerate(d):
         print(i + 1, round(mx - right, 1))   # 越界量
 ```
 
-【判定】越界 ≤ 4pt 属中文标点悬挂，可接受；> 5pt 必须修（拆行、改列数、或换全宽块）。
+【判定】越界 ≤ 4pt 属中文标点悬挂，可接受；5–8pt 多为窄栏中 `\textbf` 内不可断行的中文串，视觉不明显可放过；> 8pt 必须修（拆行、改列数、或换全宽块）。
+
+【注意】`--margin-cm` 必须与 `geometry` 里的 `right=` 一致，否则测量基准就是错的。用 52.5pt 当基准会漏判 5–8pt 的真实越界。
 
 ---
 
