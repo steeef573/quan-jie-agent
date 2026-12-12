@@ -144,7 +144,8 @@
 \ifdim\wd0>0.985\linewidth \resizebox{0.985\linewidth}{!}{\usebox0}\else \usebox0\fi}
 
 % \duoc{颜色}{标签}{标题}{来源}{左栏}{右栏}
-\newcommand{\duoc}[6]{%
+% 内部：\duocx{颜色}{标签}{左表头}{标题}{来源}{左栏}{右栏}
+\newcommand{\duocx}[7]{%
 \par\medskip\noindent
 \begingroup
 \setlength{\tabcolsep}{0pt}%
@@ -152,7 +153,7 @@
 \begin{tabular}{@{}p{\dimexpr\textwidth-0.9pt\relax}@{}}
 \rowcolor{#1}%
 {\color{white}\bfseries\small
-  \fboxsep=1.5pt\colorbox{#1!75}{\scriptsize\,#2\,}\hspace{3pt}#3}%
+  \fboxsep=1.5pt\colorbox{#1!75}{\scriptsize\,#2\,}\hspace{3pt}#4}%
 \rule{0pt}{13pt}\\
 \end{tabular}%
 \endgroup
@@ -167,10 +168,10 @@
 \begin{tabular}{@{}>{\raggedright\arraybackslash\sloppy}p{\colw}%
   !{\color{#1!60}\vrule width 0.9pt}%
   >{\raggedright\arraybackslash\sloppy}p{\colw}@{}}%
-\rowcolor{#1!11}{\scriptsize\color{#1!85!black}\textbf{原文}\quad #4} &
+\rowcolor{#1!11}{\scriptsize\color{#1!85!black}\textbf{#3}\quad #5} &
 {\scriptsize\color{#1!85!black}\textbf{分析}}\\
 \arrayrulecolor{#1!40}\midrule\arrayrulecolor{black}%
-#5 & #6\\
+#6 & #7\\
 \end{tabular}%
 \endgroup
 \par\medskip}
@@ -248,6 +249,11 @@
 \end{center}
 \par\smallskip}
 
+% 简化档专用公式卡：标签"公式卡"，无来源页
+% \fcard{标题}{公式与符号说明}{描述对象 + 什么时候用 + 不能怎么用 + 最小例}
+\newcommand{\fcard}[3]{\duocx{colKP}{公式卡}{公式}{#1}{\hfill}{#2}{#3}}
+
+\newcommand{\duoc}[6]{\duocx{#1}{#2}{原文}{#3}{#4}{#5}{#6}}
 \newcommand{\kp}[4]{\duoc{colKP}{知识点}{#1}{#2}{#3}{#4}}
 \newcommand{\eg}[4]{\duoc{colEG}{例题}{#1}{#2}{#3}{#4}}
 \newcommand{\rmk}[4]{\duoc{colRM}{说明}{#1}{#2}{#3}{#4}}
