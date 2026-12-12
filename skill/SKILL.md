@@ -256,11 +256,15 @@ $\bar X$：样本均值；$X_i$：第 $i$ 个观测值；$n$：样本量.}
 | **示意图 / 流程图** | 含箭头、方框、文字标注；表达结构关系 | **保留原图** | 承载空间/结构信息，文字无法替代 |
 | **纯装饰** | 无信息量（分隔线、小图标、背景） | 丢弃 | 占版面无价值 |
 
-【判定方法】脚本可辅助（见本 skill 的 `references/extract_figures.py`），但**最终由人确认**。判错代价不对称：
+【判定方法】脚本可辅助（见本 skill 的 `references/extract_figures.py`），但**最终由人确认**。
+
+判错代价不对称：
 - 把公式当插图保留 → 版面臃肿、字号不一
 - 把插图当公式丢弃 → **信息永久丢失**，这是更严重的错误
 
 【默认倾向】拿不准时**保留原图**并标"待确认"。宁可多一张图，不可丢一张。
+
+【曲线图要重绘】判定为"曲线图"后，若它是标准分布（正态/t/F/χ²/指数/均匀/二项/泊松），**必须用 `references/redraw_figure.py` 重绘成矢量**，不得直接贴课件位图。原因见下文"质量：优先重绘"一节。
 
 ### 图片放在哪一栏（重要）
 
@@ -310,6 +314,67 @@ $\bar X$：样本均值；$X_i$：第 $i$ 个观测值；$n$：样本量.}
 {原文文字……\fig[0.85]{figures/small}{参数空间示意}{课件第 14 页}}
 {右栏分析，并解读图：箭头表示……}
 ```
+
+### 质量：优先重绘，其次位图
+
+【核心原则】曲线图**优先重绘成矢量**，其次才用课件原图位图。
+
+【为什么】位图放大必有锯齿。实测：课件 p.31 的 t 分布图 1627px 宽，全宽显示（15.4cm）时有效 269 DPI，500 DPI 放大可见曲线边缘色带与锯齿。而重绘的矢量版 PDF 只有 17KB，任意放大不失真。
+
+### 判定顺序
+
+| 顺序 | 做法 | 适用 |
+|---|---|---|
+| 1 | **重绘成矢量**（matplotlib/TikZ） | 标准分布曲线、直方图、常见函数图——数据可从公式生成 |
+| 2 | **导出原始矢量**（PPTX 内嵌 EMF/WMF） | 课件本身就是矢量，直接取用 |
+| 3 | **用原图位图** | 无法重绘的示意图、照片、复杂结构图 |
+
+【硬约束】标准分布（正态/t/F/χ²/指数/均匀/二项/泊松）的曲线图，**必须重绘**，不得直接贴位图。这类图有公式，重绘准确且更清晰。
+
+### 重绘模板（matplotlib，矢量 PDF）
+
+```python
+import numpy as np, matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from scipy import stats
+
+plt.rcParams['pdf.fonttype'] = 42      # 关键：TrueType，字体可嵌入
+plt.rcParams['axes.unicode_minus'] = False
+
+x = np.linspace(-3, 3, 600)
+fig, ax = plt.subplots(figsize=(6.5, 4.2))
+ax.plot(x, stats.norm.pdf(x), 'g-', lw=2, label='N(0,1)')
+for n, c, ls in [(20,'r','--'), (6,'c','-.'), (3,'b',':'), (2,'k','-')]:
+    ax.plot(x, stats.t.pdf(x, n), color=c, ls=ls, lw=2, label=f'n={n}')
+ax.set_xlim(-3, 3); ax.set_ylim(0, 0.45)
+ax.set_xlabel('$t$'); ax.set_ylabel('density')
+ax.legend(frameon=False, fontsize=9)
+ax.spines['top'].set_visible(False)
+ax.spines['right'].set_visible(False)
+plt.tight_layout()
+plt.savefig('t_dist.pdf', bbox_inches='tight')   # 矢量
+```
+
+【要点】
+- `pdf.fonttype=42`：不设会报字体未嵌入，部分阅读器显示异常
+- 保存 `.pdf` 而非 `.png`：这才是矢量
+- 若要 PNG，`dpi=300` 起
+
+### 位图的显示宽度上限
+
+必须用位图时，按有效 DPI 控制显示宽度：
+
+| 显示宽度 | 1627px 图的有效 DPI | 评价 |
+|---|---|---|
+| 8.3cm（半栏） | 499 | 优秀 |
+| 12cm | 344 | 优秀 |
+| 15.4cm（全宽） | 269 | 合格 |
+| 18cm | 230 | 偏低 |
+
+【判定】有效 DPI = 像素宽 ÷ (显示宽度cm ÷ 2.54)。**低于 200 必须缩窄显示或重绘**。
+
+【反直觉】半栏显示的 DPI 比全宽高得多。若图不复杂，**放半栏反而更清晰**——之前"大图走全宽"的规则只考虑了物理尺寸，未考虑分辨率，现修正为：**先重绘，重绘不了再看 DPI 定宽度**。
 
 ### 图片存放
 
