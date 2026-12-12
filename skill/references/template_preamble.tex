@@ -94,7 +94,7 @@
   top=11pt}
 
 \newcommand{\E}{\operatorname{E}}
-\newcommand{\Var}{\operatorname{var}}
+\newcommand{\Var}{\operatorname{Var}}
 \newcommand{\Cov}{\operatorname{cov}}
 \newcommand{\Ex}{\mathbb{E}}
 \newcommand{\N}{\mathrm{N}}
@@ -174,6 +174,23 @@
 \end{tabular}%
 \endgroup
 \par\medskip}
+
+% ==================== 全篇梳理 ====================
+% 正文末尾必附。六个部分：概念地图、概念速查、核心公式、做题方法、
+% 知识关系图、高频错误。用 \recstart 起头，\recpart 分节。
+\newcommand{\recstart}[1]{%
+\clearpage
+\section*{全篇梳理}
+{\small\color{colAcc}#1}\par\medskip}
+
+\newcommand{\recpart}[1]{%
+\par\medskip\noindent
+{\color{colMain}\bfseries #1}\par\smallskip}
+
+% 梳理用三线表：\recA{列宽}{表头}{内容}，列宽如 {2.6cm}{4.2cm}{4.6cm}
+\newenvironment{rectable}[1]{%
+\par\smallskip\noindent\small
+\begin{tabular}{#1}\toprule}{\bottomrule\end{tabular}\par\smallskip}
 
 % ==================== 图片 ====================
 % 原则：公式重排成 LaTeX（不放原图）；曲线图/示意图保留原图 + 题注 + 解读。
